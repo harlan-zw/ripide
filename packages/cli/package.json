@@ -63,7 +63,7 @@
   "dependencies": {
     "@vitest/coverage-v8": "5.1.1",
     "citty": "^0.2.2",
-    "cross-spawn": "^7.1.1",
+    "cross-spawn": "^8.0.0",
     "diff": "^9.0.0",
     "ripide-api": "workspace:*",
     "std-env": "^4.3.0",
