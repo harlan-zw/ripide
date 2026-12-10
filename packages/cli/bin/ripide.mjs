@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
-import spawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 
 function jsonRequested(rawArgs) {
   let requested = false
@@ -70,13 +70,13 @@ function ensureAdapters(needed) {
   const json = jsonRequested(process.argv.slice(2))
   const options = { stdio: json ? ['inherit', 'pipe', 'inherit'] : 'inherit', encoding: 'utf8', maxBuffer: 100 * 1024 * 1024, env: { ...process.env, RIPIDE_REEXEC: '1' } }
   let manager = 'pnpm'
-  let res = spawn.sync(manager, args, options)
+  let res = spawnSync(manager, args, options)
   if (res.error?.code === 'ENOENT') {
     manager = 'npm'
     // Keep npm's project metadata separate. The executed CLI still uses the caller's cwd.
     const prefix = mkdtempSync(join(tmpdir(), 'ripide-adapters-'))
     try {
-      res = spawn.sync(manager, ['exec', '--yes', `--prefix=${prefix}`, ...packages, '--', 'ripide', ...process.argv.slice(2)], options)
+      res = spawnSync(manager, ['exec', '--yes', `--prefix=${prefix}`, ...packages, '--', 'ripide', ...process.argv.slice(2)], options)
     }
     finally { rmSync(prefix, { recursive: true, force: true }) }
   }
